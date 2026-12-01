@@ -92,7 +92,6 @@ export default function TeamPage() {
         return (
           <section key={group} className={`section-band ${bandClass}`}>
             <div className="container">
-              <span className="eyebrow">{group.toUpperCase()}</span>
               <h2 style={{ marginBottom: '2rem' }}>{group}</h2>
 
               <div className="grid-3">
@@ -120,30 +119,20 @@ export default function TeamPage() {
                       <p style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>{member.bio}</p>
                     </div>
 
-                    <div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: member.github || member.linkedin ? '0.85rem' : 0 }}>
-                        {member.skills.map((skill) => (
-                          <span key={skill} className="tag">
-                            {skill}
-                          </span>
-                        ))}
+                    {(member.github || member.linkedin) && (
+                      <div style={{ display: 'flex', gap: '0.75rem', fontSize: '0.8125rem', fontWeight: 600 }}>
+                        {member.github && (
+                          <a href={member.github} target="_blank" rel="noreferrer">
+                            GitHub →
+                          </a>
+                        )}
+                        {member.linkedin && (
+                          <a href={member.linkedin} target="_blank" rel="noreferrer">
+                            LinkedIn →
+                          </a>
+                        )}
                       </div>
-
-                      {(member.github || member.linkedin) && (
-                        <div style={{ display: 'flex', gap: '0.75rem', fontSize: '0.8125rem', fontWeight: 600 }}>
-                          {member.github && (
-                            <a href={member.github} target="_blank" rel="noreferrer">
-                              GitHub →
-                            </a>
-                          )}
-                          {member.linkedin && (
-                            <a href={member.linkedin} target="_blank" rel="noreferrer">
-                              LinkedIn →
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </article>
                 ))}
               </div>
