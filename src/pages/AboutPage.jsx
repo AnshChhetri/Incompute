@@ -1,6 +1,12 @@
 import React from 'react';
 import { CLUB_INFO, CLUB_STRUCTURE } from '../data/clubData';
 
+const DEVELOPERS = [
+  'Gareema Kumari Gupta',
+  'Ansh Chhetri',
+  'Aayan Sha',
+];
+
 export default function AboutPage() {
   return (
     <div>
@@ -70,6 +76,31 @@ export default function AboutPage() {
                 <h3 style={{ color: 'var(--blue)', marginBottom: '0.5rem' }}>{item.group}</h3>
                 <p style={{ marginBottom: 0, fontSize: '0.9375rem' }}>{item.description}</p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-band band-white">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="eyebrow">WEBSITE TEAM</span>
+              <h2>Website Developers</h2>
+              <p style={{ marginBottom: 0 }}>The students building and maintaining this website.</p>
+            </div>
+          </div>
+
+          <div className="grid-3">
+            {DEVELOPERS.map((name) => (
+              <article key={name} className="card">
+                <h3>{name}</h3>
+                <p style={{ marginBottom: '0.75rem' }}>BITAI · 2nd Year</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', fontSize: '0.875rem', color: 'var(--ink-muted)' }}>
+                  <span>GitHub profile to be added</span>
+                  <span>LinkedIn profile to be added</span>
+                </div>
+              </article>
             ))}
           </div>
         </div>
