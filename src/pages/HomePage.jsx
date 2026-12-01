@@ -24,25 +24,6 @@ const HIGHLIGHTS = [
   { value: '4', label: 'Observance days', sub: 'Marked every year on the club calendar' },
 ];
 
-const WHY_JOIN = [
-  {
-    title: 'Technical skills',
-    text: 'Practical workshops in Git, styled CSS, web development, data analytics, AI/ML, and security labs.',
-  },
-  {
-    title: 'Leadership & management',
-    text: 'Plan hackathons, lead committees, manage event schedules, and coordinate with faculty mentors.',
-  },
-  {
-    title: 'Making friends across years',
-    text: 'Collaborate with peers and Year Advisors across Years 1–4 in BCA, Data Science, AI/ML, and Cyber Security.',
-  },
-  {
-    title: 'Certificates',
-    text: 'Earn official Inspiria participation and volunteer certificates verified after event attendance.',
-  },
-];
-
 const STUDENT_VOICES = [
   {
     quote:
@@ -255,35 +236,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Why Join InCompute (4 Cards on Inspiria Blue) */}
-      <section className="section-band band-blue">
-        <div className="container">
-          <span className="eyebrow eyebrow-yellow">FOR STUDENTS (YEARS 1 TO 4)</span>
-          <h2 style={{ marginBottom: '2rem' }}>Why join InCompute?</h2>
-
-          <div className="grid-4">
-            {WHY_JOIN.map((item) => (
-              <div
-                key={item.title}
-                style={{
-                  background: 'rgba(2, 18, 122, 0.45)',
-                  border: '1px solid rgba(255, 255, 255, 0.16)',
-                  borderTop: '3px solid #FFD306',
-                  borderRadius: '10px',
-                  padding: '1.4rem',
-                }}
-              >
-                <h3 style={{ fontSize: '1.08rem', marginBottom: '0.5rem' }}>{item.title}</h3>
-                <p style={{ color: 'rgba(255, 255, 255, 0.88)', margin: 0, fontSize: '0.9rem' }}>
-                  {item.text}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 3: Upcoming Events & This Semester at a Glance (Warm Cream) */}
+      {/* Upcoming Events & This Semester at a Glance (Warm Cream) */}
       <section className="section-band band-warm">
         <div className="container">
           <div className="section-header">
