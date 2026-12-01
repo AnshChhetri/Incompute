@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar as CalendarIcon, List, ChevronLeft, ChevronRight, ShieldAlert } from 'lucide-react';
-import { EVENTS_DATA, OBSERVANCE_DAYS } from '../data/clubData';
+import { OBSERVANCE_DAYS } from '../data/clubData';
+import { getEvents } from '../lib/clubStore';
 
 const CATEGORY_FILTERS = [
   'All',
@@ -33,7 +34,7 @@ export default function EventsPage() {
   const [currentMonth, setCurrentMonth] = useState({ year: 2026, month: 11 });
 
   const filteredEvents = useMemo(() => {
-    return EVENTS_DATA.filter((evt) => {
+    return getEvents().filter((evt) => {
       const matchesCategory = categoryFilter === 'All' || evt.category === categoryFilter;
       const matchesStatus = statusFilter === 'All' || evt.status === statusFilter;
       return matchesCategory && matchesStatus;
@@ -184,9 +185,16 @@ export default function EventsPage() {
                       <span style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)' }}>
                         {evt.status === 'Held' ? evt.documentLabel || 'Completed' : `${evt.seatsLeft} seats left`}
                       </span>
-                      <Link to={`/events/${evt.id}`} className="btn btn-secondary btn-sm">
-                        {evt.status === 'Held' ? 'View Details' : 'Details & Register'}
-                      </Link>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                        <Link to={`/events/${evt.id}`} className="btn btn-secondary btn-sm">
+                          {evt.status === 'Held' ? 'Event Details' : 'Register'}
+                        </Link>
+                        {evt.status === 'Held' && evt.galleryUrl && (
+                          <a href={evt.galleryUrl} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+                            View Gallery
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </article>
                 ))

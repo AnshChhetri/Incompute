@@ -10,8 +10,6 @@ const NAV_ITEMS = [
   { to: '/team', label: 'Team' },
   { to: '/events', label: 'Events' },
   { to: '/notices', label: 'Notices' },
-  { to: '/gallery', label: 'Gallery' },
-  { to: '/get-involved', label: 'Get Involved' },
   { to: '/meetings', label: 'Meetings' },
   { to: '/contact', label: 'Contact' },
 ];
@@ -42,7 +40,7 @@ export default function Navbar() {
             >
               School of Computing
             </a>
-            <Link to="/get-involved">Bring One Idea</Link>
+            <Link to="/#public-ideas">Bring One Idea</Link>
             <Link to="/admin">Officer Admin</Link>
           </div>
         </div>

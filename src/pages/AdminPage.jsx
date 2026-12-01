@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, LogOut, Download, CheckCircle2, XCircle, Plus } from 'lucide-react';
-import { EVENTS_DATA } from '../data/clubData';
+import { getEvents, updateEvent } from '../lib/clubStore';
 import {
   getAuthSession,
   signInWithRole,
@@ -29,6 +29,10 @@ export default function AdminPage() {
   const [notices, setNotices] = useState(() => getNotices());
   const [ideas, setIdeas] = useState(() => getIdeas());
   const [albums, setAlbums] = useState(() => getGalleryAlbums());
+  const [events, setEvents] = useState(() => getEvents());
+  const [galleryDrafts, setGalleryDrafts] = useState(() =>
+    Object.fromEntries(getEvents().map((event) => [event.id, event.galleryUrl || '']))
+  );
   const [applications] = useState(() => getClubApplications());
   const [registrations] = useState(() => getRegistrations());
   const [auditLog, setAuditLog] = useState(() => getAuditLog());
@@ -88,8 +92,13 @@ export default function AdminPage() {
     refreshAudit();
   };
 
-  const heldCount = EVENTS_DATA.filter((e) => e.status === 'Held').length;
-  const plannedCount = EVENTS_DATA.filter((e) => e.status !== 'Held').length;
+  const handleEventUpdate = (id, updates) => {
+    setEvents(updateEvent(id, updates, session.label));
+    refreshAudit();
+  };
+
+  const heldCount = events.filter((e) => e.status === 'Held').length;
+  const plannedCount = events.filter((e) => e.status !== 'Held').length;
 
   if (!session || !ALLOWED_ROLES.includes(session.role)) {
     return (
@@ -312,6 +321,55 @@ export default function AdminPage() {
       {/* Ideas Moderation & Gallery Consent */}
       <section className="section-band band-white">
         <div className="container">
+          <div className="card" style={{ marginBottom: '1.5rem' }}>
+            <span className="eyebrow">EVENT STATUS &amp; GALLERY</span>
+            <h2 style={{ fontSize: '1.4rem', marginBottom: '1rem' }}>Manage Event Listings</h2>
+            <p style={{ fontSize: '0.875rem' }}>
+              Set an event to Held after it takes place, then add a public folder URL for its photos and videos. Changes are saved in this browser only.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              {events.map((event) => (
+                <div key={event.id} className="card-warm" style={{ padding: '1rem' }}>
+                  <strong style={{ display: 'block', color: 'var(--ink)', marginBottom: '0.65rem' }}>{event.title}</strong>
+                  <div className="grid-2" style={{ alignItems: 'end' }}>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" htmlFor={`event-status-${event.id}`}>Status</label>
+                      <select
+                        id={`event-status-${event.id}`}
+                        className="form-control"
+                        value={event.status}
+                        onChange={(e) => handleEventUpdate(event.id, { status: e.target.value })}
+                      >
+                        <option>Proposed</option>
+                        <option>In progress</option>
+                        <option>Held</option>
+                      </select>
+                    </div>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" htmlFor={`event-gallery-${event.id}`}>Public gallery folder URL</label>
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <input
+                          id={`event-gallery-${event.id}`}
+                          type="url"
+                          className="form-control"
+                          placeholder="https://drive.google.com/..."
+                          value={galleryDrafts[event.id] ?? ''}
+                          onChange={(e) => setGalleryDrafts((drafts) => ({ ...drafts, [event.id]: e.target.value }))}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => handleEventUpdate(event.id, { galleryUrl: (galleryDrafts[event.id] || '').trim() })}
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
           <div className="grid-2" style={{ alignItems: 'start' }}>
             <div className="card">
               <span className="eyebrow">IDEAS WALL MODERATION</span>

@@ -25,8 +25,8 @@ export default function TeammatePlaceholderPage({ pageName, description }) {
               <Link to="/about" className="btn btn-outline btn-sm">About</Link>
               <Link to="/events" className="btn btn-outline btn-sm">Events Calendar</Link>
               <Link to="/meetings" className="btn btn-outline btn-sm">Meetings (Members)</Link>
-              <Link to="/gallery" className="btn btn-outline btn-sm">Gallery</Link>
-              <Link to="/get-involved" className="btn btn-secondary btn-sm">Get Involved</Link>
+              <Link to="/events" className="btn btn-outline btn-sm">Events &amp; Gallery</Link>
+              <Link to="/#public-ideas" className="btn btn-secondary btn-sm">Public Ideas Wall</Link>
               <Link to="/contact" className="btn btn-outline btn-sm">Contact &amp; FAQ</Link>
             </div>
           </div>

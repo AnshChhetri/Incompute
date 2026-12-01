@@ -11,6 +11,7 @@ const STORAGE_KEYS = {
   APPLICATIONS: 'incompute_applications_v1',
   REGISTRATIONS: 'incompute_registrations_v1',
   GALLERY: 'incompute_gallery_v1',
+  EVENTS: 'incompute_events_v1',
   AUDIT: 'incompute_audit_v1',
   AUTH: 'incompute_auth_v1',
 };
@@ -243,6 +244,29 @@ export function addClubApplication(appInput) {
 }
 
 // --- Gallery ---
+export function getEvents() {
+  const updates = readJson(STORAGE_KEYS.EVENTS, {});
+  return EVENTS_DATA.map((event) => ({ ...event, ...(updates[event.id] || {}) }));
+}
+
+export function updateEvent(id, updates, actor) {
+  const stored = readJson(STORAGE_KEYS.EVENTS, {});
+  const event = getEvents().find((item) => item.id === id);
+  if (!event) return getEvents();
+
+  const next = { ...event, ...updates };
+  stored[id] = { ...(stored[id] || {}), ...updates };
+  writeJson(STORAGE_KEYS.EVENTS, stored);
+  logAuditAction({
+    actor,
+    action: 'Updated Event',
+    entity: 'Event',
+    entityId: id,
+    summary: `Updated ${event.title}: status ${next.status}${next.galleryUrl ? ', gallery folder configured' : ''}.`,
+  });
+  return getEvents();
+}
+
 export function getGalleryAlbums() {
   return readJson(STORAGE_KEYS.GALLERY, GALLERY_ALBUMS);
 }
@@ -332,7 +356,7 @@ export function exportRegistrationsCsv() {
 // --- Events Helper (Next Event + Countdown) ---
 export function getNextUpcomingEvent(referenceDate = new Date()) {
   const todayIso = referenceDate.toISOString().slice(0, 10);
-  const upcoming = EVENTS_DATA
+  const upcoming = getEvents()
     .filter((e) => e.status !== 'Held' && e.date >= todayIso)
     .sort((a, b) => a.date.localeCompare(b.date));
   return upcoming[0] || null;

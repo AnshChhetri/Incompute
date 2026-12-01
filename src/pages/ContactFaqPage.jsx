@@ -53,7 +53,7 @@ export default function ContactFaqPage() {
                 Students in BCA, Data Science, AI/ML, and Cyber Security (Years 1–4) can apply online.
                 Certificates are issued after attendance verification.
               </p>
-              <Link to="/get-involved" className="btn btn-secondary btn-sm">
+              <Link to="/#public-ideas" className="btn btn-secondary btn-sm">
                 Submit an Idea →
               </Link>
             </div>

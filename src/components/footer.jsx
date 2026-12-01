@@ -29,8 +29,8 @@ export default function Footer() {
               <Link to="/about">About Club</Link>
               <Link to="/team">Team &amp; Advisors</Link>
               <Link to="/events">Event Calendar</Link>
-              <Link to="/gallery">Photo Gallery</Link>
-              <Link to="/get-involved">Bring One Idea</Link>
+              <Link to="/events">Events &amp; Gallery</Link>
+              <Link to="/#public-ideas">Public Ideas Wall</Link>
               <Link to="/meetings">Meetings (Members)</Link>
             </div>
           </div>

@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, MapPin, Users, ExternalLink, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { CLUB_INFO, EVENTS_DATA } from '../data/clubData';
-import { addRegistration, getRegistrationsForEvent } from '../lib/clubStore';
+import { addRegistration, getEvents, getRegistrationsForEvent } from '../lib/clubStore';
 
 export default function EventDetailPage() {
   const { id } = useParams();
-  const event = EVENTS_DATA.find((e) => e.id === id);
+  const event = getEvents().find((e) => e.id === id);
 
   const [registeredCount, setRegisteredCount] = useState(() =>
     event ? getRegistrationsForEvent(event.id).length : 0
@@ -122,15 +121,28 @@ export default function EventDetailPage() {
               )}
 
               <a
-                href={CLUB_INFO.googleFormUrl}
+                href={event.officialRegUrl}
                 className="btn btn-primary"
                 style={{ width: '100%' }}
+                target="_blank"
+                rel="noreferrer"
               >
-                Register via Google Form <ExternalLink size={16} />
+                Register <ExternalLink size={16} />
               </a>
               <p className="form-hint">
                 Per the club charter, official event registration goes through the Inspiria portal.
               </p>
+              {event.status === 'Held' && event.galleryUrl && (
+                <a
+                  href={event.galleryUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-secondary"
+                  style={{ width: '100%', marginTop: '0.75rem' }}
+                >
+                  View Gallery <ExternalLink size={16} />
+                </a>
+              )}
             </div>
 
             <div className="card">

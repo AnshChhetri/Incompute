@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CLUB_INFO,
-  EVENTS_DATA,
   COMPUTING_STREAMS,
   CAMPUS_ECOSYSTEM,
 } from '../data/clubData';
@@ -12,8 +11,11 @@ import {
   getEventCountdownParts,
   getPublicNotices,
   isNoticeNew,
-  getGalleryAlbums,
+  getEvents,
+  getPublicIdeas,
+  voteIdea,
 } from '../lib/clubStore';
+import { ThumbsUp, ExternalLink } from 'lucide-react';
 
 const HIGHLIGHTS = [
   { value: '6+', label: 'Events per year', sub: 'Charter minimum across both semesters' },
@@ -61,22 +63,28 @@ const STUDENT_VOICES = [
 
 export default function HomePage() {
   const [now, setNow] = useState(() => new Date());
+  const [ideas, setIdeas] = useState(() => getPublicIdeas());
+  const [votedIds, setVotedIds] = useState([]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(timer);
   }, []);
 
+  const events = getEvents();
   const nextEvent = getNextUpcomingEvent(now);
   const countdownLabel = nextEvent ? getEventCountdownLabel(nextEvent.date, now) : null;
   const countdownParts = nextEvent ? getEventCountdownParts(nextEvent.date, now) : null;
-  const featuredEvents = EVENTS_DATA.filter((e) => e.status !== 'Held').slice(0, 3);
-  const semesterTimeline = EVENTS_DATA.filter((e) => e.status !== 'Held').slice(0, 5);
+  const featuredEvents = events.filter((e) => e.status !== 'Held').slice(0, 3);
+  const semesterTimeline = events.filter((e) => e.status !== 'Held').slice(0, 5);
   const latestNotices = getPublicNotices().slice(0, 3);
-  const galleryStrip = getGalleryAlbums()
-    .filter((a) => a.consentRecorded)
-    .flatMap((a) => a.photos.map((p) => ({ ...p, eventTitle: a.eventTitle })))
-    .slice(0, 3);
+
+  const handleVote = (id) => {
+    if (votedIds.includes(id)) return;
+    voteIdea(id);
+    setVotedIds((previous) => [...previous, id]);
+    setIdeas(getPublicIdeas());
+  };
 
   return (
     <div>
@@ -108,7 +116,7 @@ export default function HomePage() {
                 <Link to="/events" className="btn btn-primary">
                   See upcoming events
                 </Link>
-                <Link to="/get-involved" className="btn btn-outline-light">
+                <Link to="/#public-ideas" className="btn btn-outline-light">
                   Suggest an event
                 </Link>
               </div>
@@ -192,7 +200,7 @@ export default function HomePage() {
                 <p style={{ color: 'rgba(255, 255, 255, 0.86)', marginBottom: '1.5rem' }}>
                   Have a workshop or coding challenge in mind? Propose it for the semester calendar.
                 </p>
-                <Link to="/get-involved" className="btn btn-primary btn-sm">
+                <Link to="/#public-ideas" className="btn btn-primary btn-sm">
                   Bring one idea
                 </Link>
               </div>
@@ -341,9 +349,16 @@ export default function HomePage() {
                     <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
                       {evt.displayDate}
                     </span>
-                    <Link to={`/events/${evt.id}`} className="btn btn-secondary btn-sm">
-                      Register
-                    </Link>
+                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <Link to={`/events/${evt.id}`} className="btn btn-secondary btn-sm">
+                        {evt.status === 'Held' ? 'Details' : 'Register'}
+                      </Link>
+                      {evt.status === 'Held' && evt.galleryUrl && (
+                        <a href={evt.galleryUrl} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+                          View Gallery
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               </article>
@@ -452,7 +467,7 @@ export default function HomePage() {
                 </ul>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-                <Link to="/get-involved" className="btn btn-primary">
+                <Link to="/#public-ideas" className="btn btn-primary">
                   Bring one idea
                 </Link>
                 <Link to="/team" className="btn btn-outline">
@@ -464,62 +479,53 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 5: Consent-Cleared Photo Strip (Warm Cream) */}
-      <section className="section-band band-warm">
+      {/* Public ideas wall and official idea submission */}
+      <section id="public-ideas" className="section-band band-warm">
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="eyebrow">RECENT PHOTO STRIP</span>
-              <h2>Consent-verified club moments</h2>
+              <span className="eyebrow">COMMUNITY VOTING</span>
+              <h2>Public Ideas Wall</h2>
+              <p style={{ marginBottom: 0 }}>Vote for ideas you would like to see at an upcoming club event.</p>
             </div>
-            <Link to="/gallery" className="btn btn-outline btn-sm">
-              Open Gallery
-            </Link>
+            <a href={CLUB_INFO.googleFormUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+              Suggest an Idea <ExternalLink size={15} />
+            </a>
           </div>
-
-          <div className="grid-3">
-            {galleryStrip.map((photo) => (
-              <Link
-                key={photo.id}
-                to="/gallery"
-                className="card"
-                style={{
-                  padding: 0,
-                  overflow: 'hidden',
-                  textDecoration: 'none',
-                  display: 'block',
-                }}
-              >
-                <div
-                  role="img"
-                  aria-label={photo.alt}
-                  style={{
-                    height: '140px',
-                    background: 'linear-gradient(135deg, #02127A 0%, #0230C8 100%)',
-                    padding: '1rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    borderBottom: '3px solid #FFD306',
-                  }}
-                >
-                  <span className="eyebrow eyebrow-yellow" style={{ marginBottom: 0 }}>
-                    {photo.tag}
-                  </span>
-                  <span style={{ color: '#FFFFFF', fontSize: '0.8125rem' }}>
-                    {photo.eventTitle}
-                  </span>
-                </div>
-                <div style={{ padding: '0.9rem 1rem', fontSize: '0.875rem', fontWeight: 600, color: 'var(--ink)' }}>
-                  {photo.caption}
-                </div>
-              </Link>
-            ))}
-          </div>
+          {ideas.length === 0 ? (
+            <div className="card">
+              <p style={{ marginBottom: '0.75rem' }}>No public ideas are available yet. Have an event idea?</p>
+              <a href={CLUB_INFO.googleFormUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
+                Submit it via Google Form <ExternalLink size={14} />
+              </a>
+            </div>
+          ) : (
+            <div className="grid-2">
+              {ideas.map((idea) => {
+                const hasVoted = votedIds.includes(idea.id);
+                return (
+                  <article key={idea.id} className="card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', alignItems: 'flex-start' }}>
+                      <div>
+                        <span className="tag tag-blue">{idea.type}</span>
+                        <span className={`tag ${idea.status === 'Planned' ? 'tag-success' : 'tag-yellow'}`} style={{ marginLeft: '0.4rem' }}>{idea.status}</span>
+                      </div>
+                      <button type="button" className={`btn btn-sm ${hasVoted ? 'btn-secondary' : 'btn-outline'}`} disabled={hasVoted} onClick={() => handleVote(idea.id)} aria-label={`Vote for ${idea.title}`}>
+                        <ThumbsUp size={14} /> {idea.votes}
+                      </button>
+                    </div>
+                    <h3 style={{ marginTop: '0.75rem' }}>{idea.title}</h3>
+                    <p style={{ fontSize: '0.9rem' }}>{idea.description}</p>
+                    <span style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)' }}>Preferred: {idea.preferredMonth} · Audience: {idea.audience}</span>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Section 6: Student Voices (White) */}
+      {/* Student Voices */}
       <section className="section-band band-white">
         <div className="container">
           <span className="eyebrow">COMMUNITY</span>

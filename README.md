@@ -26,13 +26,12 @@ The site presents club information, a semester event calendar, notices, team pro
 
 - **Home:** Club introduction, next-event countdown, event highlights, approved notices, and consent-verified gallery highlights.
 - **About and team:** Club purpose and structure, computing streams, and profiles grouped by faculty, executive committee, working committees, and year advisors.
-- **Events:** Filter events by category and status, switch between list and month views, view charter observances, and open event details.
+- **Events and galleries:** Filter events by category and status, switch between list and month views, and open event details. Admins can mark events as held and set an external folder URL; held event cards offer a gallery link when configured.
 - **Event details:** Official registration link plus a local backup registration form with duplicate-email checks and a local waitlist calculation.
 - **Notices:** Publicly show approved, unexpired notices with category filtering, pinned items, and recent labels.
-- **Gallery:** Browse seeded album/photo cards only when consent is recorded; open a simple photo-detail viewer.
-- **Get involved:** Link to the club’s Google Form, display moderated ideas for voting, and provide shortcuts to upcoming event details.
+- **Home-page ideas wall:** Submit ideas via the club’s Google Form and vote on public ideas from the home page.
 - **Meetings:** Preview member sign-in, display seeded minutes/decisions/action items, and download a text summary.
-- **Officer admin preview:** Create and moderate notice drafts, moderate ideas, toggle album consent, export locally stored backup registrations to CSV, and inspect a local audit log.
+- **Officer admin preview:** Create and moderate notice drafts, moderate ideas, manage event status and gallery folder links, export locally stored backup registrations to CSV, and inspect a local audit log.
 - **Responsive and accessible foundations:** Mobile navigation, semantic page structure, skip link, labelled controls, keyboard-operable buttons, and reduced-motion styling.
 
 ## Technology
@@ -93,8 +92,7 @@ There are no required environment variables for the current frontend. `.env.exam
 | `/events` | Event calendar (list and month views) |
 | `/events/:id` | Event detail and backup registration |
 | `/notices` | Approved notice board |
-| `/gallery` | Consent-filtered gallery |
-| `/get-involved` | Idea voting and event links |
+| `/#public-ideas` | Home-page public ideas wall and submission link |
 | `/meetings` | Demo members-only meetings/minutes |
 | `/contact` | Contact details and FAQs |
 | `/admin` | Demo officer/admin dashboard |
@@ -134,14 +132,14 @@ Events, team profiles, charter rules, meeting summaries, gallery albums, initial
 
 ### Browser-local data
 
-The prototype store uses `localStorage` keys prefixed with `incompute_` for notices, ideas, membership applications, registrations, gallery state, audit entries, and the current demo auth session. This has several consequences:
+The prototype store uses `localStorage` keys prefixed with `incompute_` for notices, ideas, membership applications, registrations, event status/gallery URL overrides, gallery state, audit entries, and the current demo auth session. This has several consequences:
 
 - Data is kept only in the current browser profile and origin; other users and devices cannot see it.
 - Clearing site data removes the locally created records and returns most views to their seeded defaults.
 - A user can edit browser storage directly, so it is not a secure or authoritative data store.
 - CSV export includes records available in that browser only.
 
-The event backup form and admin dashboard operate on these local records. Official event registration should be verified and completed through the official Inspiria facility as indicated on event pages. The idea-submission link currently opens the Google Form configured in `CLUB_INFO.googleFormUrl`.
+The event backup form and admin dashboard operate on these local records. After an event, an admin can mark it Held and save the public URL of its photos/videos folder. The event list then offers a **View Gallery** link for that event; the folder is hosted externally, not uploaded to this site. Configure appropriate sharing permissions and obtain photo/video consent before making a folder public. Official event registration should be verified and completed through the official Inspiria facility as indicated on event pages. The idea-submission link opens the Google Form configured in `CLUB_INFO.googleFormUrl`.
 
 ## Demo sign-in
 
@@ -182,7 +180,7 @@ The separate `demo frontend/demo.html` file is a standalone visual mock-up and i
 - **No shared persistence:** Dynamic prototype data is stored in browser `localStorage`, not synchronized to a server.
 - **No real authentication/authorization:** Demo roles and passcode checks happen in the browser and must not be used for security.
 - **No automated tests or linting configured:** `package.json` currently exposes only `dev`, `build`, and `preview` scripts.
-- **Gallery media is illustrative:** Gallery entries are seeded content/cards; the current viewer displays captions and descriptive text rather than loading full event photographs.
+- **Gallery hosting is external:** Event folder links point to externally hosted photos/videos. The site does not upload, store, or permission-check those files.
 - **No dedicated not-found page:** Unmatched React Router paths do not render a custom 404 screen in the application.
 
 Before using this as a live club service, implement and deploy a trusted backend, real authentication and server-enforced roles, shared data storage, server-side validation, and suitable handling of personal/registration data. Replace demo credentials and placeholder API files, review seeded dates/content, and validate all external links and official registration workflows.
