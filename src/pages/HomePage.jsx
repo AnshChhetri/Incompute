@@ -9,12 +9,9 @@ import {
   getNextUpcomingEvent,
   getEventCountdownLabel,
   getEventCountdownParts,
-  getPublicNotices,
   isNoticeNew,
-  getEvents,
-  getPublicIdeas,
-  voteIdea,
 } from '../lib/clubStore';
+import { getPublicEventIdeas, getPublishedEvents, getPublishedNotices, voteForEventIdea } from '../lib/api';
 import { ThumbsUp, ExternalLink } from 'lucide-react';
 
 const HIGHLIGHTS = [
@@ -44,27 +41,47 @@ const STUDENT_VOICES = [
 
 export default function HomePage() {
   const [now, setNow] = useState(() => new Date());
-  const [ideas, setIdeas] = useState(() => getPublicIdeas());
+  const [events, setEvents] = useState([]);
+  const [notices, setNotices] = useState([]);
+  const [ideas, setIdeas] = useState([]);
   const [votedIds, setVotedIds] = useState([]);
+  const [ideasError, setIdeasError] = useState('');
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(timer);
   }, []);
 
-  const events = getEvents();
-  const nextEvent = getNextUpcomingEvent(now);
+  useEffect(() => {
+    let active = true;
+    Promise.all([getPublishedEvents(), getPublishedNotices(), getPublicEventIdeas()])
+      .then(([eventRows, noticeRows, ideaRows]) => {
+        if (!active) return;
+        setEvents(eventRows);
+        setNotices(noticeRows);
+        setIdeas(ideaRows);
+      })
+      .catch((error) => console.error('Could not load home page content from Supabase:', error));
+    return () => { active = false; };
+  }, []);
+
+  const nextEvent = getNextUpcomingEvent(now, events);
   const countdownLabel = nextEvent ? getEventCountdownLabel(nextEvent.date, now) : null;
   const countdownParts = nextEvent ? getEventCountdownParts(nextEvent.date, now) : null;
   const featuredEvents = events.filter((e) => e.status !== 'Held').slice(0, 3);
   const semesterTimeline = events.filter((e) => e.status !== 'Held').slice(0, 5);
-  const latestNotices = getPublicNotices().slice(0, 3);
+  const latestNotices = notices.slice(0, 3);
 
-  const handleVote = (id) => {
+  const handleVote = async (id) => {
     if (votedIds.includes(id)) return;
-    voteIdea(id);
-    setVotedIds((previous) => [...previous, id]);
-    setIdeas(getPublicIdeas());
+    setIdeasError('');
+    try {
+      const votes = await voteForEventIdea(id);
+      setVotedIds((previous) => [...previous, id]);
+      setIdeas((previous) => previous.map((idea) => idea.id === id ? { ...idea, votes } : idea));
+    } catch (error) {
+      setIdeasError('Could not save your vote: ' + error.message);
+    }
   };
 
   return (
@@ -97,9 +114,9 @@ export default function HomePage() {
                 <Link to="/events" className="btn btn-primary">
                   See upcoming events
                 </Link>
-                <Link to="/#public-ideas" className="btn btn-outline-light">
+                <a href={CLUB_INFO.googleFormUrl} target="_blank" rel="noreferrer" className="btn btn-outline-light">
                   Suggest an event
-                </Link>
+                </a>
               </div>
             </div>
 
@@ -181,9 +198,9 @@ export default function HomePage() {
                 <p style={{ color: 'rgba(255, 255, 255, 0.86)', marginBottom: '1.5rem' }}>
                   Have a workshop or coding challenge in mind? Propose it for the semester calendar.
                 </p>
-                <Link to="/#public-ideas" className="btn btn-primary btn-sm">
+                <a href="#public-ideas" className="btn btn-primary btn-sm">
                   Bring one idea
-                </Link>
+                </a>
               </div>
             )}
           </div>
@@ -420,9 +437,9 @@ export default function HomePage() {
                 </ul>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-                <Link to="/#public-ideas" className="btn btn-primary">
+                <a href="#public-ideas" className="btn btn-primary">
                   Bring one idea
-                </Link>
+                </a>
                 <Link to="/team" className="btn btn-outline">
                   Meet the Team
                 </Link>
@@ -445,6 +462,7 @@ export default function HomePage() {
               Suggest an Idea <ExternalLink size={15} />
             </a>
           </div>
+          {ideasError && <p role="alert" style={{ color: 'var(--danger)' }}>{ideasError}</p>}
           {ideas.length === 0 ? (
             <div className="card">
               <p style={{ marginBottom: '0.75rem' }}>No public ideas are available yet. Have an event idea?</p>

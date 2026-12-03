@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar as CalendarIcon, List, ChevronLeft, ChevronRight, ShieldAlert } from 'lucide-react';
 import { OBSERVANCE_DAYS } from '../data/clubData';
-import { getEvents } from '../lib/clubStore';
+import { getPublishedEvents } from '../lib/api';
 
 const CATEGORY_FILTERS = [
   'All',
@@ -32,14 +32,42 @@ export default function EventsPage() {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [currentMonth, setCurrentMonth] = useState({ year: 2026, month: 11 });
+  const [supabaseEvents, setSupabaseEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState('');
+
+useEffect(() => {
+  let cancelled = false;
+
+  getPublishedEvents()
+    .then((rows) => {
+      if (!cancelled) {
+        setSupabaseEvents(rows);
+        setEventsError('');
+      }
+    })
+    .catch((error) => {
+      console.error('Could not load events from Supabase:', error);
+      if (!cancelled) setEventsError('Events could not be loaded right now. Please try again later.');
+    })
+    .finally(() => {
+      if (!cancelled) setEventsLoading(false);
+    });
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
+const allEvents = useMemo(() => supabaseEvents, [supabaseEvents]);
 
   const filteredEvents = useMemo(() => {
-    return getEvents().filter((evt) => {
+    return allEvents.filter((evt) => {
       const matchesCategory = categoryFilter === 'All' || evt.category === categoryFilter;
       const matchesStatus = statusFilter === 'All' || evt.status === statusFilter;
       return matchesCategory && matchesStatus;
     });
-  }, [categoryFilter, statusFilter]);
+  }, [allEvents, categoryFilter, statusFilter]);
 
   const changeMonth = (delta) => {
     setCurrentMonth((prev) => {
@@ -147,7 +175,11 @@ export default function EventsPage() {
 
           {viewMode === 'list' ? (
             <div className="grid-2">
-              {filteredEvents.length === 0 ? (
+              {eventsLoading ? (
+                <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'center' }}><p>Loading events…</p></div>
+              ) : eventsError ? (
+                <div className="card" role="alert" style={{ gridColumn: '1 / -1', textAlign: 'center' }}><p>{eventsError}</p></div>
+              ) : filteredEvents.length === 0 ? (
                 <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>
                   <p style={{ marginBottom: 0 }}>No events match the selected filters.</p>
                 </div>
@@ -183,7 +215,7 @@ export default function EventsPage() {
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.75rem', paddingTop: '0.9rem', borderTop: '1px solid var(--grey-border)' }}>
                       <span style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)' }}>
-                        {evt.status === 'Held' ? evt.documentLabel || 'Completed' : `${evt.seatsLeft} seats left`}
+{evt.status === 'Held' ? evt.documentLabel || 'Completed' : (evt.seatsLeft != null ? String(evt.seatsLeft) + ' seats left' : 'Details available')}
                       </span>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                         <Link to={`/events/${evt.id}`} className="btn btn-secondary btn-sm">
