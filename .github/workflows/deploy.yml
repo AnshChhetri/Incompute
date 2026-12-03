@@ -28,7 +28,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build site for GitHub Pages
-        run: npm run build -- --base=/Incompute/
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$VITE_SUPABASE_URL" || (echo "Missing VITE_SUPABASE_URL Actions variable" && exit 1)
+          test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || (echo "Missing VITE_SUPABASE_PUBLISHABLE_KEY Actions variable" && exit 1)
+          npm run build -- --base=/Incompute/
       - name: Add single-page app fallback
         run: cp dist/index.html dist/404.html
       - name: Configure Pages
