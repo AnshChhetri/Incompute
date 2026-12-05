@@ -4,8 +4,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CLUB_INFO, COMPUTING_STREAMS, CAMPUS_ECOSYSTEM } from '../data/clubData';
 import {
-  getNextUpcomingEvent,
-  getEventCountdownParts,
   isNoticeNew,
 } from '../lib/clubStore';
 import { getPublicEventIdeas, getPublishedEvents, getPublishedNotices, voteForEventIdea } from '../lib/api';
@@ -16,8 +14,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const HIGHLIGHTS = [
   { value: '6+', label: 'Events per year', sub: 'Charter minimum across both semesters' },
-  { value: '4', label: 'Computing streams', sub: 'BCA, Data Science, AI & ML, Cyber Security' },
-  { value: '100%', label: 'Student-led', sub: 'Guided by Faculty Advisors & Observer' },
+  { value: '3', label: 'Computing departments', sub: 'BCA, Data Science, and AI & ML' },
+  { value: '100%', label: 'Student-led', sub: 'Guided by Faculty Advisors & Faculty Observer' },
   { value: '4', label: 'Observance days', sub: 'Marked every year on the club calendar' },
 ];
 
@@ -83,8 +81,6 @@ export default function HomePage() {
     return () => { active = false; };
   }, []);
 
-  const nextEvent = getNextUpcomingEvent(now, events);
-  const countdownParts = nextEvent ? getEventCountdownParts(nextEvent.date, now) : null;
   const featuredEvents = events.filter((e) => e.status !== 'Held').slice(0, 3);
   const semesterTimeline = events.filter((e) => e.status !== 'Held').slice(0, 5);
   const latestNotices = notices.slice(0, 3);
@@ -109,17 +105,17 @@ export default function HomePage() {
             <div className="home-kicker"><span className="live-dot" /> THE COMPUTING CLUB · INSPIRIA KNOWLEDGE CAMPUS</div>
             <div className="home-brand-name" aria-label="InCompute">In<span>Compute</span></div>
             <h1>Curiosity<br />in motion.</h1>
-            <p className="home-intro">A student-run space to make things, break things, and figure out what comes next. Built across four computing streams, right here on campus.</p>
+            <p className="home-intro">A student-run space to make things, break things, and figure out what comes next. Built across three computing departments, right here on campus.</p>
             <div className="home-actions">
               <Link to="/events" className="home-button">Find your next thing <span>↗</span></Link>
               <Link to="/about" className="home-text-link">A little about us <span>→</span></Link>
             </div>
-            <div className="home-cohort"><div className="cohort-avatars"><i>B</i><i>D</i><i>A</i><i>C</i></div><span>Four streams.<br /><strong>One shared playground.</strong></span></div>
+            <div className="home-cohort"><div className="cohort-avatars"><i>B</i><i>D</i><i>A</i></div><span>Three departments.<br /><strong>One shared playground.</strong></span></div>
           </div>
           <div className="home-visual" aria-label="InCompute orbital sculpture">
             <div className="visual-index">FIELD NOTE 001 <span>·</span> THE INCOMPUTE ORBIT</div>
             <OrbitScene />
-            <div className="orbit-caption"><span>01 / 04</span><span>Ideas in motion</span></div>
+            <div className="orbit-caption"><span>01 / 03</span><span>Ideas in motion</span></div>
             <div className="orbit-coordinate">26° 43′ N<br />88° 23′ E</div>
             <div className="orbit-stamp">IC<br /><span>EST. 2024</span></div>
           </div>
@@ -135,30 +131,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section-band band-navy home-next" data-reveal>
-        <div className="container">
-          {nextEvent ? (
-              <div className="next-event-feature">
-                <div className="next-event-copy">
-                  <div className="home-kicker"><span className="live-dot" /> NEXT ON THE CLUB CALENDAR</div>
-                  <h2>{nextEvent.title}</h2>
-                  <p>{nextEvent.summary}</p>
-                  <div className="next-event-meta"><span>{nextEvent.displayDate}</span><span>{nextEvent.venue}</span><span>{nextEvent.category}</span></div>
-                  <Link to={`/events/${nextEvent.id}`} className="home-button">Save your seat <span>↗</span></Link>
-                </div>
-                <div className="event-count-card">
-                  <span className="eyebrow eyebrow-yellow">THE COUNTDOWN IS ON</span>
-                  <div className="countdown-strip" aria-label="Live countdown to next event">
-                    {countdownParts && <><div className="countdown-box"><span className="countdown-num">{countdownParts.days}</span><span className="countdown-unit">Days</span></div><div className="countdown-box"><span className="countdown-num">{countdownParts.hours}</span><span className="countdown-unit">Hours</span></div><div className="countdown-box"><span className="countdown-num">{countdownParts.minutes}</span><span className="countdown-unit">Mins</span></div></>}
-                  </div>
-                  <span className="event-seats">{nextEvent.seatsLeft} seats left <span>·</span> {nextEvent.category}</span>
-                </div>
-              </div>
-            ) : (
-              <div className="next-event-feature"><div className="next-event-copy"><div className="home-kicker"><span className="live-dot" /> THE CLUB CALENDAR</div><h2>Something good<br />is in the works.</h2><p>No upcoming events published just yet. Got an idea for a workshop or coding challenge? Help us shape the semester.</p><Link to="/#public-ideas" className="home-button">Pitch an idea <span>↗</span></Link></div><div className="event-count-card"><span className="eyebrow eyebrow-yellow">THE NEXT CHAPTER</span><p>Built by students,<br />for the curious.</p></div></div>
-            )}
-        </div>
-      </section>
       {/* Section 1: Club Highlights & Computing Streams (White) */}
       <section className="section-band band-white" data-reveal>
         <div className="container">
@@ -182,7 +154,7 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div className="grid-4">
+          <div className="grid-3">
             {COMPUTING_STREAMS.map((stream) => (
               <article key={stream.code} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
@@ -228,7 +200,7 @@ export default function HomePage() {
                 <div
                   style={{
                     height: '124px',
-                    background: 'linear-gradient(135deg, #02127A 0%, #0230C8 100%)',
+                    background: 'linear-gradient(135deg, #101A33 0%, #1A2A4B 100%)',
                     padding: '1.15rem 1.25rem',
                     display: 'flex',
                     flexDirection: 'column',

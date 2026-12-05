@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, Calendar, Clock, Download, FileText, Lock, LogOut, MapPin, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { deleteAdminMeeting, getAdminMeetingMinutes, getMeetingMinutesPdfUrl, getNextMeetingSettings, isCurrentUserSiteAdmin, saveAdminMeeting, updateNextMeetingSettings } from '../lib/api';
+import { deleteAdminMeeting, getMeetingMinutes, getMeetingMinutesPdfUrl, getNextMeetingSettings, isCurrentUserClubMember, isCurrentUserSiteAdmin, saveAdminMeeting, updateNextMeetingSettings } from '../lib/api';
 import { supabase } from '../lib/supabaseClient';
 
 const EMPTY = { date: '', displayDate: '', time: '', venue: '', type: 'Executive Committee', title: '', purpose: '', decisionsText: '', actionItemsText: '', reviewedByAdvisor: false, minutesPdfLabel: '', minutesPdfPath: null };
@@ -15,13 +15,13 @@ function downloadSummary(m) {
 }
 
 export default function MeetingsPage() {
-  const [session, setSession] = useState(null), [isAdmin, setIsAdmin] = useState(false), [loading, setLoading] = useState(true);
+  const [session, setSession] = useState(null), [isAdmin, setIsAdmin] = useState(false), [isMember, setIsMember] = useState(false), [loading, setLoading] = useState(true);
   const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [authError, setAuthError] = useState('');
   const [meetings, setMeetings] = useState([]), [next, setNext] = useState({ date: '', note: '' }), [nextForm, setNextForm] = useState({ date: '', note: '' });
   const [filter, setFilter] = useState('All'), [form, setForm] = useState(null), [pdf, setPdf] = useState(null), [saving, setSaving] = useState(false), [notice, setNotice] = useState('');
 
   const loadData = async () => {
-    const [rows, settings] = await Promise.all([getAdminMeetingMinutes(), getNextMeetingSettings()]);
+    const [rows, settings] = await Promise.all([getMeetingMinutes(), getNextMeetingSettings()]);
     setMeetings(rows);
     const value = { date: settings.next_meeting_date || '', note: settings.note || '' };
     setNext(value); setNextForm(value);
@@ -30,9 +30,17 @@ export default function MeetingsPage() {
     let active = true;
     const check = async (current) => {
       setSession(current);
-      if (!current) { setIsAdmin(false); setMeetings([]); setLoading(false); return; }
+      if (!current) { setIsAdmin(false); setIsMember(false); setMeetings([]); setLoading(false); return; }
       setLoading(true);
-      try { const allowed = await isCurrentUserSiteAdmin(); if (!active) return; setIsAdmin(allowed); if (allowed) await loadData(); else setMeetings([]); }
+      try {
+        const admin = await isCurrentUserSiteAdmin();
+        const member = admin ? false : await isCurrentUserClubMember();
+        if (!active) return;
+        setIsAdmin(admin);
+        setIsMember(member);
+        if (admin || member) await loadData();
+        else setMeetings([]);
+      }
       catch (error) { if (active) setAuthError('Could not verify access or load meetings: ' + error.message); }
       finally { if (active) setLoading(false); }
     };
@@ -63,11 +71,11 @@ export default function MeetingsPage() {
   const types = ['All', ...new Set(meetings.map((m) => m.type))], visible = filter === 'All' ? meetings : meetings.filter((m) => m.type === filter);
   if (loading) return <p className="container">Checking administrator access...</p>;
 
-  if (!session || !isAdmin) return <div>
-    <section className="page-hero"><div className="container"><span className="eyebrow eyebrow-yellow">ADMIN-ONLY AREA</span><h1>Club Meetings &amp; Minutes</h1><p>Records are stored in Supabase and shown only to authenticated site administrators.</p></div></section>
-    <section className="section-band band-warm"><div className="container" style={{ maxWidth: 520 }}><div className="card"><h2>Administrator Sign In</h2>
-      {session && !isAdmin ? <><div className="callout"><AlertCircle size={18} />This account is not a site administrator.</div><button className="btn btn-outline" onClick={logout}><LogOut size={16} /> Sign Out</button></> : <form onSubmit={login}>
-        <div className="form-group"><label className="form-label" htmlFor="meeting-email">Email</label><input id="meeting-email" type="email" className="form-control" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+  if (!session || (!isAdmin && !isMember)) return <div>
+    <section className="page-hero"><div className="container"><span className="eyebrow eyebrow-yellow">MEMBER AREA</span><h1>Club Meetings &amp; Minutes</h1><p>Sign in with your @inspiria.edu.in account provisioned by an InCompute administrator to view meeting records and PDFs.</p></div></section>
+    <section className="section-band band-warm"><div className="container" style={{ maxWidth: 520 }}><div className="card"><h2>Member Sign In</h2>
+      {session && !isAdmin && !isMember ? <><div className="callout"><AlertCircle size={18} />This account is not an active InCompute member or site administrator.</div><button className="btn btn-outline" onClick={logout}><LogOut size={16} /> Sign Out</button></> : <form onSubmit={login}>
+        <div className="form-group"><label className="form-label" htmlFor="meeting-email">College email</label><input id="meeting-email" type="email" className="form-control" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div className="form-group"><label className="form-label" htmlFor="meeting-password">Password</label><input id="meeting-password" type="password" className="form-control" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         {authError && <p role="alert">{authError}</p>}<button className="btn btn-primary"><Lock size={16} /> Unlock Meetings</button>
       </form>}</div></div></section>
@@ -75,13 +83,13 @@ export default function MeetingsPage() {
 
   const setField = (key, value) => setForm((old) => ({ ...old, [key]: value }));
   return <div>
-    <section className="page-hero"><div className="container" style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}><div><span className="eyebrow eyebrow-yellow">ADMIN-ONLY MINUTES</span><h1>Meetings, Decisions &amp; Action Items</h1><p>Meeting records, next date, and PDFs are stored in Supabase.</p></div><button className="btn btn-outline-light" onClick={logout}><LogOut size={16} /> Sign Out</button></div></section>
+    <section className="page-hero"><div className="container" style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}><div><span className="eyebrow eyebrow-yellow">{isAdmin ? 'ADMIN MEETING MANAGEMENT' : 'MEMBER MEETING MINUTES'}</span><h1>Meetings, Decisions &amp; Action Items</h1><p>Meeting records and PDFs are available to active InCompute members. Upload and editing tools are admin-only.</p></div><button className="btn btn-outline-light" onClick={logout}><LogOut size={16} /> Sign Out</button></div></section>
     <section className="section-band band-warm"><div className="container">
       {authError && <p role="alert" style={{ color: 'var(--danger)' }}>{authError}</p>}{notice && <p role="status">{notice}</p>}
       <div className="card" style={{ marginBottom: '1.5rem' }}><h2>Next Meeting</h2><p>{next.date ? new Date(next.date + 'T00:00:00').toLocaleDateString() : 'No date set'}{next.note ? ' - ' + next.note : ''}</p>
-        <form onSubmit={saveNext} className="grid-2"><div className="form-group"><label className="form-label">Date</label><input type="date" className="form-control" value={nextForm.date} onChange={(e) => setNextForm({ ...nextForm, date: e.target.value })} /></div><div className="form-group"><label className="form-label">Note</label><input className="form-control" value={nextForm.note} onChange={(e) => setNextForm({ ...nextForm, note: e.target.value })} /></div><button className="btn btn-primary">Save next meeting</button></form>
+        {isAdmin && <form onSubmit={saveNext} className="grid-2"><div className="form-group"><label className="form-label">Date</label><input type="date" className="form-control" value={nextForm.date} onChange={(e) => setNextForm({ ...nextForm, date: e.target.value })} /></div><div className="form-group"><label className="form-label">Note</label><input className="form-control" value={nextForm.note} onChange={(e) => setNextForm({ ...nextForm, note: e.target.value })} /></div><button className="btn btn-primary">Save next meeting</button></form>}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><div className="tabs" role="tablist">{types.map((t) => <button type="button" key={t} className={'tab-btn ' + (filter === t ? 'active' : '')} onClick={() => setFilter(t)}>{t}</button>)}</div><button type="button" className="btn btn-primary" onClick={() => { setForm({ ...EMPTY }); setPdf(null); }}><Plus size={16} /> Add meeting</button></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><div className="tabs" role="tablist">{types.map((t) => <button type="button" key={t} className={'tab-btn ' + (filter === t ? 'active' : '')} onClick={() => setFilter(t)}>{t}</button>)}</div>{isAdmin && <button type="button" className="btn btn-primary" onClick={() => { setForm({ ...EMPTY }); setPdf(null); }}><Plus size={16} /> Add meeting</button>}</div>
       {form && <form className="card" onSubmit={saveMeeting} style={{ margin: '1rem 0' }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><h2>{form.id ? 'Edit meeting' : 'Add meeting'}</h2><button type="button" className="btn btn-outline btn-sm" onClick={() => { setForm(null); setPdf(null); }}><X size={15} /> Cancel</button></div>
         <div className="grid-2">
           <div className="form-group"><label className="form-label">Date</label><input required type="date" className="form-control" value={form.date || ''} onChange={(e) => setField('date', e.target.value)} /></div>
@@ -100,7 +108,7 @@ export default function MeetingsPage() {
       {visible.length === 0 ? <div className="card"><p>No meeting minutes are available.</p></div> : <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '1rem' }}>{visible.map((m) => <article key={m.id} className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '.75rem', flexWrap: 'wrap' }}><div><span className="tag tag-blue">{m.type}</span>{m.reviewedByAdvisor && <span className="tag tag-success">Advisor Reviewed</span>}</div><div style={{ display: 'flex', gap: '.5rem' }}>
           {m.minutesPdfPath ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => openPdf(m)}><FileText size={15} /> View PDF</button> : <button type="button" className="btn btn-secondary btn-sm" onClick={() => downloadSummary(m)}><Download size={15} /> Download Summary</button>}
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => { setForm(formFromMeeting(m)); setPdf(null); }}><Pencil size={15} /> Edit</button><button type="button" className="btn btn-outline btn-sm" onClick={() => removeMeeting(m)}><Trash2 size={15} /> Delete</button>
+          {isAdmin && <><button type="button" className="btn btn-outline btn-sm" onClick={() => { setForm(formFromMeeting(m)); setPdf(null); }}><Pencil size={15} /> Edit</button><button type="button" className="btn btn-outline btn-sm" onClick={() => removeMeeting(m)}><Trash2 size={15} /> Delete</button></>}
         </div></div>
         <h2>{m.title}</h2><p>{m.purpose}</p><div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}><span><Calendar size={15} /> {m.displayDate}</span><span><Clock size={15} /> {m.time}</span><span><MapPin size={15} /> {m.venue}</span></div>
         <div className="grid-2"><div><h3>Key Decisions</h3><ul className="bullet-list">{m.decisions.map((x, i) => <li key={i}>{x}</li>)}</ul></div><div><h3>Action Items</h3><div className="table-wrap"><table><thead><tr><th>Task</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>{m.actionItems.map((x, i) => <tr key={i}><td>{x.task}</td><td>{x.owner}</td><td>{x.due}</td><td>{x.status}</td></tr>)}</tbody></table></div></div></div>

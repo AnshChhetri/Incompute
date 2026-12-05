@@ -1,6 +1,6 @@
 # Project Overview
 
-InCompute is a responsive website for the computing club at Inspiria Knowledge Campus. It serves students in BCA, BSc Data Science, AI & ML, and Cyber Security.
+InCompute is a responsive website for the computing club at Inspiria Knowledge Campus. It serves students in BCA, BSc Data Science, and AI & ML.
 
 ## Main capabilities
 

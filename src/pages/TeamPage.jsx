@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { TEAM_DATA } from '../data/clubData';
+import { getPublicFacultyProfiles } from '../lib/api';
 
 const GROUPS = ['Faculty', 'Executive Committee', 'Committees', 'Year Advisors'];
 
@@ -60,6 +61,28 @@ function MemberAvatar({ member }) {
 }
 
 export default function TeamPage() {
+  const [facultyProfiles, setFacultyProfiles] = useState([]);
+  const [facultyLoading, setFacultyLoading] = useState(true);
+  const [facultyError, setFacultyError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getPublicFacultyProfiles()
+      .then((profiles) => {
+        if (active) setFacultyProfiles(profiles);
+      })
+      .catch((error) => {
+        if (active) setFacultyError(`Could not load faculty roster: ${error.message}`);
+      })
+      .finally(() => {
+        if (active) setFacultyLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div>
       <section className="page-hero">
@@ -86,7 +109,9 @@ export default function TeamPage() {
       </section>
 
       {GROUPS.map((group, idx) => {
-        const members = TEAM_DATA.filter((m) => m.group === group);
+        const members = group === 'Faculty'
+          ? facultyProfiles
+          : TEAM_DATA.filter((m) => m.group === group);
         const bandClass = idx % 2 === 0 ? 'band-warm' : 'band-white';
 
         return (
@@ -94,7 +119,13 @@ export default function TeamPage() {
             <div className="container">
               <h2 style={{ marginBottom: '2rem' }}>{group}</h2>
 
-              <div className="grid-3">
+              {group === 'Faculty' && facultyLoading && <p role="status">Loading faculty profiles…</p>}
+              {group === 'Faculty' && facultyError && <p role="alert" style={{ color: 'var(--danger)' }}>{facultyError}</p>}
+              {group === 'Faculty' && !facultyLoading && !facultyError && members.length === 0 && (
+                <p role="status">No faculty profiles are currently listed.</p>
+              )}
+
+              <div className={group === 'Faculty' ? 'grid-2' : 'grid-3'}>
                 {members.map((member) => (
                   <article
                     key={member.id}
@@ -112,11 +143,13 @@ export default function TeamPage() {
                         </div>
                       </div>
 
-                      <div style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)', marginBottom: '0.65rem' }}>
-                        {member.course}
-                      </div>
+                      {member.course && (
+                        <div style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)', marginBottom: '0.65rem' }}>
+                          {member.course}
+                        </div>
+                      )}
 
-                      <p style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>{member.bio}</p>
+                      {member.bio && <p style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>{member.bio}</p>}
                     </div>
 
                     {(member.github || member.linkedin) && (

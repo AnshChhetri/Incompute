@@ -206,6 +206,9 @@ const allEvents = useMemo(() => supabaseEvents, [supabaseEvents]);
                         {evt.displayDate} · {evt.venue}
                       </p>
                       <p style={{ fontSize: '0.9375rem' }}>{evt.summary}</p>
+                      {evt.status === 'Held' && evt.blogContent && (
+                        <p style={{ fontSize: '0.9rem', whiteSpace: 'pre-wrap' }}>{evt.blogContent}</p>
+                      )}
                       {evt.dateNote && (
                         <p style={{ fontSize: '0.8125rem', color: 'var(--warning)', marginBottom: '0.75rem' }}>
                           Note: {evt.dateNote}

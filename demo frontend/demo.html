@@ -91,7 +91,7 @@ section{padding:28px 0}
 .links a{color:var(--l);font-size:12px;margin-right:12px;font-family:var(--mono)}
 ul.chk{list-style:none;padding:0;margin-top:8px}
 ul.chk li{padding:10px 0 10px 26px;position:relative;border-bottom:1px solid var(--line);color:var(--m)}
-ul.chk li:before{content:'✓';position:absolute;left:0;color:var(--y)}
+ul.chk li:before{content:'';position:absolute;left:4px;top:15px;width:7px;height:12px;border:solid var(--y);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .lockbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 8px;flex-wrap:wrap}
 .lockbar button{background:none;border:1px solid var(--y);color:var(--y);padding:6px 14px;border-radius:6px;font:12px var(--mono);cursor:pointer}
 .ai{font-size:13px;color:var(--m);margin-top:6px}
@@ -133,8 +133,8 @@ footer .grid>div:first-child h4,footer .w>p.mono{color:var(--y)}
   <div class="hero">
     <div>
       <h1>Code. Lead. Grow.</h1>
-      <p class="lead">InCompute (formerly the Computing Club) is one trusted campus hub for BCA, Data Science, AI/ML, and Cyber Security students to track events, read notices, and shape what we build next.</p>
-      <div class="btns"><a class="btn y" href="#events">See upcoming events</a><a class="btn lv" href="mailto:incompute@inspiria.edu.in?subject=Event%20idea">Suggest an event</a></div>
+      <p class="lead">InCompute (formerly the Computing Club) is one trusted campus hub for BCA, Data Science, and AI/ML students to track events, read notices, and shape what we build next.</p>
+      <div class="btns"><a class="btn y" href="#events">See upcoming events</a><a class="btn lv" href="#contact">Contact the Chair</a></div>
     </div>
     <div class="code"><div class="bar"><b>● ● ●</b>community.config</div>
 <pre><span class="c">// Built by students. For students.</span>
@@ -163,7 +163,7 @@ const community = {
   </section>
   <section>
     <h2>Why join InCompute</h2>
-    <p class="lead" style="margin-top:6px">Built for students across BCA, Data Science, AI/ML, and Cyber Security—from first-semester curiosity to final-year leadership.</p>
+    <p class="lead" style="margin-top:6px">Built for students across BCA, Data Science, and AI/ML—from first-semester curiosity to final-year leadership.</p>
     <div class="grid g4">
       <div class="card"><h3>Technical skills</h3><p class="sub">Practice Git, web builds, data tooling, and debugging in hands-on labs alongside peers who ship real projects.</p></div>
       <div class="card"><h3>Leadership &amp; management</h3><p class="sub">Run workshops, coordinate campus hackathons, manage rosters, and take ownership of club committees.</p></div>
@@ -212,13 +212,13 @@ const community = {
   <p class="lead">Formerly the Computing Club at Inspiria Knowledge Campus, Siliguri—now one student-run hub for people, plans, and campus tech events.</p>
   <section style="padding-top:6px"><div class="card">
     <div class="sh"><h2>Our story &amp; name change</h2><span class="tag y">30 Sep decision</span></div>
-    <p class="sub" style="margin-bottom:12px">On 30 September 2026, the Computing Club formally adopted the name InCompute to reflect a wider student community across BCA, BSc Data Science, AI/ML, and Cyber Security at Inspiria Knowledge Campus.</p>
+    <p class="sub" style="margin-bottom:12px">On 30 September 2026, the Computing Club formally adopted the name InCompute to reflect a wider student community across BCA, BSc Data Science, and AI/ML at Inspiria Knowledge Campus.</p>
     <p class="sub" style="margin-bottom:12px">At the 19 November meeting in Lab 3, the Executive Committee agreed to build the club’s own website so students no longer have to hunt through scattered chats, spreadsheets, and PDFs for schedules, notices, and event sign-ups.</p>
     <span class="tag">Placeholder mark active</span><span class="tag">Final logo in progress</span>
   </div></section>
   <section><h2 style="margin-bottom:14px">Mission &amp; community</h2>
     <div class="grid g2">
-      <div class="card"><p class="mono sub" style="font-size:12px">Students (Years 1–4)</p><h3>Learn, build &amp; lead</h3><p class="sub">Gives BCA, Data Science, AI/ML, and Cyber Security students one place to track upcoming events, propose workshops, and collaborate across batches.</p></div>
+      <div class="card"><p class="mono sub" style="font-size:12px">Students (Years 1–4)</p><h3>Learn, build &amp; lead</h3><p class="sub">Gives BCA, Data Science, and AI/ML students one place to track upcoming events, propose workshops, and collaborate across batches.</p></div>
       <div class="card"><p class="mono sub" style="font-size:12px">Faculty, guests &amp; schools</p><h3>Open, verifiable record</h3><p class="sub">Lets faculty, industry speakers, and visiting school teams check the official calendar, past seminars, and verified Inspiria registration links.</p></div>
     </div></section>
   <section>
@@ -255,7 +255,7 @@ const community = {
   <h1 class="s">InCompute Team</h1>
   <p class="lead">Student office-bearers, working committees, year advisors, and faculty guides. All members consented to display their name and photo; personal emails and phone numbers are omitted.</p>
   <div id="tb"></div>
-  <p class="sub" style="margin-top:20px"><b>Charter note:</b> The Principal is invited to club events as a guest and is not listed as a team member. For any club inquiry, write to <a href="mailto:incompute@inspiria.edu.in" style="color:var(--y)">incompute@inspiria.edu.in</a>.</p>
+  <p class="sub" style="margin-top:20px"><b>Charter note:</b> The Principal is invited to club events as a guest and is not listed as a team member. Contact details on the main website are managed by the current Chair.</p>
 </div>
 
 <div class="pg" id="p-meetings">
@@ -272,14 +272,14 @@ const community = {
 
 </main>
 
-<footer><div class="w">
+<footer id="contact"><div class="w">
   <div class="fnav mono"><a href="#home">Home</a><a href="#about">About</a><a href="#events">Event</a><a href="#meetings">Meeting</a><a href="#team">Team</a></div>
   <div class="grid g3">
     <div><h4>InCompute</h4>Inspiria Knowledge Campus<br>Himachal Vihar, Phase-II, Siliguri, WB</div>
-    <div><h4>Official contact</h4>incompute@inspiria.edu.in<br>Club queries &amp; faculty coordination</div>
+    <div><h4>Chair contact</h4>See the main website’s Contact page for the current Chair’s email.</div>
     <div><h4>Official channels</h4><a href="https://www.inspiria.edu.in" target="_blank" rel="noopener">Inspiria Portal</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">Instagram</a></div>
   </div>
-  <p>Privacy note: Student photos, emails, and phone numbers are collected only with recorded consent and used strictly for club coordination.</p>
+  <p>Privacy note: The current Chair’s email is published for club contact. Student photos and personal details are used only with recorded consent.</p>
   <p class="mono" style="margin-top:6px">InCompute · 2026</p>
 </div></footer>
 

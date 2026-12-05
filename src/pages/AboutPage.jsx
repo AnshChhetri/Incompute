@@ -44,7 +44,7 @@ export default function AboutPage() {
               <h2 style={{ fontSize: '1.5rem', marginBottom: '0.85rem' }}>Built for every computing learner</h2>
               <ul className="bullet-list">
                 <li>
-                  <strong>Undergraduate Students (Years 1–4):</strong> BCA, BSc Data Science, AI &amp; ML, and Cyber Security students looking for workshops, hackathons, and peer leadership.
+                  <strong>Undergraduate Students (Years 1–4):</strong> BCA, BSc Data Science, and AI &amp; ML students looking for workshops, hackathons, and peer leadership.
                 </li>
                 <li>
                   <strong>Faculty &amp; Guests:</strong> Check the official semester calendar and explore past sessions such as Software Freedom Day and industry talks.

@@ -19,34 +19,6 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Top announcement bar */}
-      <div className="top-bar">
-        <div className="container top-bar-inner">
-          <div>
-            2026–27 Session · School of Computer Application |{' '}
-            <Link
-              to="/events/evt-school-hackathon"
-              className="top-bar-accent"
-              style={{ textDecoration: 'none' }}
-            >
-              School Hackathon registration closes 10 Dec 2026
-            </Link>
-          </div>
-          <div className="top-bar-links">
-            <a
-              href="https://inspiria.edu.in/degree-courses/school-of-computer-application/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              School of Computing
-            </a>
-            <Link to="/#public-ideas">Bring One Idea</Link>
-            <Link to="/admin">Officer Admin</Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Main header */}
       <header className="site-header">
         <div className="container nav-bar">
           <Link to="/" className="brand-link" aria-label="InCompute Home">

@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import { CLUB_INFO, FAQS } from '../data/clubData';
+import useChairContact from '../hooks/useChairContact';
 
 export default function ContactFaqPage() {
   const [openIndex, setOpenIndex] = useState(0);
+  const { chairEmail, error: chairContactError, loading: chairContactLoading } = useChairContact();
 
   return (
     <div>
@@ -13,7 +15,7 @@ export default function ContactFaqPage() {
           <span className="eyebrow eyebrow-yellow">CONTACT &amp; FAQ</span>
           <h1>Reach InCompute</h1>
           <p>
-            Official club contact, campus location, certificate details, and answers to common
+            Current Chair contact, campus location, certificate details, and answers to common
             questions from students, faculty, and school participants.
           </p>
         </div>
@@ -23,15 +25,22 @@ export default function ContactFaqPage() {
         <div className="container">
           <div className="grid-3">
             <div className="card">
-              <span className="eyebrow">OFFICIAL EMAIL</span>
-              <h3 style={{ marginBottom: '0.5rem' }}>One Official Inbox</h3>
+              <span className="eyebrow">CHAIR CONTACT</span>
+              <h3 style={{ marginBottom: '0.5rem' }}>Contact the Current Chair</h3>
               <p style={{ fontSize: '0.92rem' }}>
-                Personal emails and phone numbers are never published on the site. Reach the club
-                team at:
+                For club inquiries, contact the current Chair. This address is updated during the
+                annual leadership handover.
               </p>
-              <a href={`mailto:${CLUB_INFO.email}`} className="btn btn-secondary btn-sm">
-                {CLUB_INFO.email}
-              </a>
+              {chairContactLoading && <p role="status">Loading chair contact…</p>}
+              {chairContactError && <p role="alert" style={{ color: 'var(--danger)' }}>{chairContactError}</p>}
+              {chairEmail && (
+                <a href={`mailto:${chairEmail}`} className="btn btn-secondary btn-sm">
+                  {chairEmail}
+                </a>
+              )}
+              {!chairContactLoading && !chairContactError && !chairEmail && (
+                <p role="status">The current Chair’s email has not been published yet.</p>
+              )}
             </div>
 
             <div className="card">
@@ -50,7 +59,7 @@ export default function ContactFaqPage() {
               <span className="eyebrow" style={{ color: 'var(--ink)' }}>CERTIFICATES &amp; JOINING</span>
               <h3 style={{ marginBottom: '0.5rem' }}>How to Join</h3>
               <p style={{ fontSize: '0.92rem' }}>
-                Students in BCA, Data Science, AI/ML, and Cyber Security (Years 1–4) can apply online.
+                Students in BCA, BSc Data Science, and AI &amp; ML (Years 1–4) can apply online.
                 Certificates are issued after attendance verification.
               </p>
               <Link to="/#public-ideas" className="btn btn-secondary btn-sm">
@@ -66,8 +75,8 @@ export default function ContactFaqPage() {
                 Privacy &amp; Consent Note
               </strong>
               <span style={{ fontSize: '0.9rem', color: 'var(--ink-muted)' }}>
-                Student photos, emails, and phone numbers are collected only with explicit consent
-                and used strictly for InCompute club work.
+                The current Chair’s email is published for club contact. Student photos and
+                personal details are used only with explicit consent.
               </span>
             </div>
           </div>

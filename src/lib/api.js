@@ -1,23 +1,28 @@
 import { supabase } from "./supabaseClient";
 
 const EVENT_COLUMNS =
-  "id, title, starts_at, end_date, display_date, event_type, category, status, location, audience, description, date_note, document_label, seats_total, seats_left, deadline, needs_team, registration_url, gallery_url, is_published";
+  "id, title, starts_at, end_date, display_date, event_type, category, status, location, audience, description, event_blog, date_note, document_label, seats_total, seats_left, deadline, needs_team, registration_url, gallery_url, is_published";
 
 function mapEventRow(row) {
   return {
     ...row,
     date: row.starts_at?.slice(0, 10),
+    startsAt: row.starts_at,
     endDate: row.end_date,
     displayDate: row.display_date || row.starts_at?.slice(0, 10),
     type: row.event_type,
+    eventType: row.event_type,
     venue: row.location,
     summary: row.description,
+    description: row.description,
+    blogContent: row.event_blog,
     dateNote: row.date_note,
     documentLabel: row.document_label,
     seatsTotal: row.seats_total,
     seatsLeft: row.seats_left,
     needsTeam: row.needs_team,
     officialRegUrl: row.registration_url,
+    registrationUrl: row.registration_url,
     galleryUrl: row.gallery_url,
     isPublished: row.is_published,
   };
@@ -35,6 +40,7 @@ function toEventRow(event) {
     location: "location",
     audience: "audience",
     description: "description",
+    blogContent: "event_blog",
     dateNote: "date_note",
     documentLabel: "document_label",
     seatsTotal: "seats_total",
@@ -46,11 +52,32 @@ function toEventRow(event) {
     isPublished: "is_published",
   };
 
-  return Object.fromEntries(
+  const row = Object.fromEntries(
     Object.entries(fields)
       .filter(([key]) => Object.hasOwn(event, key))
       .map(([key, column]) => [column, event[key]])
   );
+  if (typeof row.starts_at === "string") {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(row.starts_at)) {
+      row.starts_at = new Date(`${row.starts_at}T12:00:00.000Z`).toISOString();
+    } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(row.starts_at)) {
+      row.starts_at = new Date(row.starts_at).toISOString();
+    }
+  }
+
+  const status = event.status?.trim().toLowerCase();
+  if (status === "proposed") row.is_published = true;
+  if (status === "in progress") row.is_published = false;
+  if (status === "held") {
+    if (!event.blogContent?.trim()) {
+      throw new Error("Add an event recap before marking this event as held.");
+    }
+    if (!event.galleryUrl?.trim()) {
+      throw new Error("Add the public photos-folder URL before marking this event as held.");
+    }
+    row.is_published = true;
+  }
+  return row;
 }
 
 export async function getPublishedEvents() {
@@ -118,6 +145,155 @@ export async function isCurrentUserSiteAdmin() {
   const { data, error } = await supabase.rpc("current_user_is_site_admin");
   if (error) throw error;
   return data === true;
+}
+
+export async function isCurrentUserClubMember() {
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!userData.user) return false;
+
+  const { data, error } = await supabase
+    .from("club_members")
+    .select("user_id")
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return Boolean(data);
+}
+
+export async function getAdminClubMembers() {
+  const { data, error } = await supabase
+    .from("club_members")
+    .select("user_id, email, name, department, created_at")
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+async function invokeMemberAccountAction(payload) {
+  const { data, error } = await supabase.functions.invoke("admin-member-accounts", {
+    body: payload,
+  });
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+export async function createAdminClubMember(member) {
+  return invokeMemberAccountAction({ action: "create", ...member });
+}
+
+export async function updateAdminClubMember(member) {
+  return invokeMemberAccountAction({ action: "update", ...member });
+}
+
+export async function resetAdminClubMemberPassword(userId) {
+  return invokeMemberAccountAction({ action: "reset-password", userId });
+}
+
+export async function deleteAdminClubMember(userId) {
+  return invokeMemberAccountAction({ action: "delete", userId });
+}
+
+const FACULTY_PROFILE_COLUMNS =
+  "id, name, role, course, bio, photo_url, sort_order";
+
+function mapFacultyProfile(row) {
+  return {
+    ...row,
+    photoUrl: row.photo_url,
+    sortOrder: row.sort_order,
+  };
+}
+
+function toFacultyProfileRow(profile) {
+  return {
+    name: profile.name.trim(),
+    role: profile.role.trim(),
+    course: profile.course?.trim() || null,
+    bio: profile.bio?.trim() || null,
+    photo_url: profile.photoUrl?.trim() || null,
+    sort_order: profile.sortOrder,
+  };
+}
+
+export async function getPublicFacultyProfiles() {
+  const { data, error } = await supabase
+    .from("faculty_profiles")
+    .select(FACULTY_PROFILE_COLUMNS)
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []).map(mapFacultyProfile);
+}
+
+export async function getAdminFacultyProfiles() {
+  return getPublicFacultyProfiles();
+}
+
+export async function createAdminFacultyProfile(profile) {
+  const { data, error } = await supabase
+    .from("faculty_profiles")
+    .insert({ id: profile.id, ...toFacultyProfileRow(profile) })
+    .select(FACULTY_PROFILE_COLUMNS)
+    .single();
+
+  if (error) throw error;
+  return mapFacultyProfile(data);
+}
+
+export async function updateAdminFacultyProfile(id, profile) {
+  const { data, error } = await supabase
+    .from("faculty_profiles")
+    .update(toFacultyProfileRow(profile))
+    .eq("id", id)
+    .select(FACULTY_PROFILE_COLUMNS)
+    .single();
+
+  if (error) throw error;
+  return mapFacultyProfile(data);
+}
+
+export async function deleteAdminFacultyProfile(id) {
+  const { error } = await supabase.from("faculty_profiles").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getPublicChairEmail() {
+  const { data, error } = await supabase
+    .from("site_contact_settings")
+    .select("chair_email")
+    .eq("singleton", true)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.chair_email ?? "";
+}
+
+export async function updatePublicChairEmail(email) {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (normalizedEmail.length > 254) {
+    throw new Error("Email addresses must be 254 characters or fewer.");
+  }
+  if (
+    normalizedEmail &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+  ) {
+    throw new Error("Enter a valid email address.");
+  }
+
+  const { data, error } = await supabase
+    .from("site_contact_settings")
+    .update({ chair_email: normalizedEmail || null })
+    .eq("singleton", true)
+    .select("chair_email")
+    .single();
+
+  if (error) throw error;
+  return data.chair_email ?? "";
 }
 
 const NOTICE_COLUMNS =
@@ -199,7 +375,7 @@ function mapMeetingRow(row) {
   return { ...row, date: row.meeting_date, time: row.meeting_time, type: row.meeting_type, actionItems: row.action_items ?? [], minutesPdfLabel: row.minutes_pdf_label, minutesPdfPath: row.minutes_pdf_path, reviewedByAdvisor: row.reviewed_by_advisor };
 }
 
-export async function getAdminMeetingMinutes() {
+export async function getMeetingMinutes() {
   const { data, error } = await supabase.from("meeting_minutes").select(MEETING_COLUMNS).order("meeting_date", { ascending: false });
   if (error) throw error;
   return (data ?? []).map(mapMeetingRow);

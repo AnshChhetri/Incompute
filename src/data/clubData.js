@@ -2,9 +2,8 @@ export const CLUB_INFO = {
   name: 'InCompute',
   formerName: 'Computing Club',
   institution: 'Inspiria Knowledge Campus',
-  department: 'School of Computer Application (BCA, BSc Data Science, AI & ML, Cyber Security)',
+  department: 'School of Computer Application (BCA, BSc Data Science, AI & ML)',
   location: 'Inspiria Knowledge Campus, Himachal Vihar, Phase II, Matigara, Siliguri, West Bengal',
-  email: 'incompute@inspiria.edu.in',
   tagline: 'Code. Lead. Grow.',
   officialInspiriaPortal: 'https://inspiria.edu.in',
   googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfm6LkSg2M_jjlbejKiXqiOcL8gqIgoAdF2j7P3fU4lUhvZmg/viewform',
@@ -47,7 +46,7 @@ export const CHARTER_RULES = [
 
 export const CLUB_STRUCTURE = [
   {
-    group: 'Faculty Advisors & Observer',
+    group: 'Faculty Advisors & Faculty Observer',
     description: 'Faculty mentors from the School of Computer Science who guide club plans, review meeting minutes, and approve public content.',
   },
   {
@@ -60,7 +59,7 @@ export const CLUB_STRUCTURE = [
   },
   {
     group: 'Year Advisors (3rd & 4th Year)',
-    description: 'Connect senior batches with first- and second-year students across BCA, Data Science, AI/ML, and Cyber Security.',
+    description: 'Connect senior batches with first- and second-year students across BCA, Data Science, and AI/ML.',
   },
 ];
 
@@ -75,7 +74,7 @@ export const OBSERVANCE_DAYS = [
 export const FAQS = [
   {
     q: 'Who can join InCompute?',
-    a: 'All students from the School of Computer Application / Computer Science (BCA, BSc Data Science, AI & ML, Cyber Security, Years 1 to 4) at Inspiria Knowledge Campus can join. School students (Classes 11 & 12) can also register for open events like the December School Hackathon.',
+    a: 'All students from the School of Computer Application / Computer Science (BCA, BSc Data Science, and AI & ML, Years 1 to 4) at Inspiria Knowledge Campus can join. School students (Classes 11 & 12) can also register for open events like the December School Hackathon.',
   },
   {
     q: 'How do I register for an event?',
@@ -115,12 +114,6 @@ export const COMPUTING_STREAMS = [
     focus: 'Predictive modelling, NLP, applied machine learning labs, and technical workshops.',
     tracks: ['AI & ML', 'Python Labs', 'Guest Workshops'],
   },
-  {
-    code: 'Cyber Security',
-    title: 'Cyber Security & Digital Forensics',
-    focus: 'Network defense, ethical security testing, digital forensics, and awareness sessions.',
-    tracks: ['Cyber Security', 'Crime Branch Lecture', 'Testing & QA'],
-  },
 ];
 
 export const CAMPUS_ECOSYSTEM = [
@@ -142,42 +135,9 @@ export const CAMPUS_ECOSYSTEM = [
   },
 ];
 
-// Team Roster (Blueprint Section 4: Faculty, Executive Committee, Committees, Year Advisors)
+// Student roster; faculty profiles are stored in Supabase for admin management.
 // No personal email addresses or phone numbers are exposed on public profiles.
 export const TEAM_DATA = [
-  {
-    id: 'tm-hod',
-    name: 'Dr. Partha Sarathi Chakraborty',
-    role: 'Faculty Advisor · Head of School',
-    group: 'Faculty',
-    course: 'School of Computer Science & Application',
-    bio: 'Ph.D. CSE (IIT Patna), 17+ years teaching experience. Specialises in Cybersecurity, AI/ML, and NLP. Guides club charter alignment, academic scheduling, and official university approvals.',
-    skills: ['Cybersecurity', 'AI/ML', 'NLP', 'Academic Governance'],
-    photoConsent: true,
-    photoUrl: '/team/dr-partha.jpg',
-  },
-  {
-    id: 'tm-faculty-1',
-    name: 'Mr. Jyotirmoi Biswakarma',
-    role: 'Faculty Advisor · Assistant Professor',
-    group: 'Faculty',
-    course: 'School of Computer Application',
-    bio: 'M.Sc. Computational Science (Data Science, BHU). Expertise in Python, Java, Web Development, and Data Analysis. Reviews technical event plans and lab allocations.',
-    skills: ['Python', 'Java', 'Web Dev', 'Data Analysis'],
-    photoConsent: true,
-    photoUrl: '/team/mr-jyotirmoi.jpg',
-  },
-  {
-    id: 'tm-observer',
-    name: 'Mr. Aritra Dey',
-    role: 'Faculty Observer',
-    group: 'Faculty',
-    course: 'School of Computer Science',
-    bio: 'M.Tech/B.Tech Computer Science. Supports responsibility allocation, semester action plans, and student leadership reviews.',
-    skills: ['Strategy', 'Leadership', 'Software Engineering'],
-    photoConsent: true,
-    photoUrl: '/team/mr-aritra.jpg',
-  },
   {
     id: 'tm-chair',
     name: 'Bharati Roy',

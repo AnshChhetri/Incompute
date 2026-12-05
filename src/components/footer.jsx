@@ -2,8 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import { CLUB_INFO } from '../data/clubData';
+import useChairContact from '../hooks/useChairContact';
 
 export default function Footer() {
+  const { chairEmail, error: chairContactError } = useChairContact();
+
   return (
     <footer className="site-footer">
       <div className="container">
@@ -17,9 +20,6 @@ export default function Footer() {
             </div>
             <p style={{ marginBottom: '0.5rem' }}>{CLUB_INFO.institution}</p>
             <p style={{ marginBottom: '0.5rem' }}>Himachal Vihar, Phase II, Matigara, Siliguri</p>
-            <p style={{ marginBottom: 0 }}>
-              <a href={`mailto:${CLUB_INFO.email}`}>{CLUB_INFO.email}</a>
-            </p>
           </div>
 
           {/* Explore links */}
@@ -37,12 +37,11 @@ export default function Footer() {
 
           {/* Computing streams */}
           <div>
-            <h4>Computing Streams</h4>
+            <h4>Computing departments</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
               <Link to="/events">BCA (Core)</Link>
               <Link to="/events">BSc Data Science</Link>
               <Link to="/events">AI &amp; Machine Learning</Link>
-              <Link to="/events">Cyber Security</Link>
             </div>
           </div>
 
@@ -50,7 +49,8 @@ export default function Footer() {
           <div>
             <h4>Official &amp; Governance</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-              <span>Club Desk: {CLUB_INFO.email}</span>
+              {chairContactError && <span role="alert">Chair contact is currently unavailable.</span>}
+              {chairEmail && <a href={`mailto:${chairEmail}`}>Contact the Chair: {chairEmail}</a>}
               <Link to="/contact">FAQ &amp; Certificates</Link>
               <Link to="/admin">Officer &amp; Faculty Admin</Link>
               {CLUB_INFO.socialLinks.map((link) => (

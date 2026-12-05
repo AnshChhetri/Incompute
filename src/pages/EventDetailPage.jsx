@@ -87,7 +87,11 @@ export default function EventDetailPage() {
             <div className="card">
               <span className="eyebrow">EVENT INFORMATION</span>
               <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{event.status === 'Held' ? 'Event Recap' : 'About this event'}</h2>
-              <p>{event.summary || 'More details will be shared by the club.'}</p>
+              <p style={{ whiteSpace: 'pre-wrap' }}>
+                {event.status === 'Held' && event.blogContent
+                  ? event.blogContent
+                  : event.summary || 'More details will be shared by the club.'}
+              </p>
               {event.dateNote && <div className="callout"><span>{event.dateNote}</span></div>}
               {event.documentLabel && <p className="form-hint">{event.documentLabel}</p>}
               {event.needsTeam && <p className="form-hint">This event requires a team. Check the registration form for team requirements.</p>}
