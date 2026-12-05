@@ -53,7 +53,6 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, []);
 
-<<<<<<< HEAD
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const context = gsap.context(() => {
@@ -71,9 +70,6 @@ export default function HomePage() {
     return () => context.revert();
   }, []);
 
-  const events = getEvents();
-  const nextEvent = getNextUpcomingEvent(now);
-=======
   useEffect(() => {
     let active = true;
     Promise.all([getPublishedEvents(), getPublishedNotices(), getPublicEventIdeas()])
@@ -88,8 +84,6 @@ export default function HomePage() {
   }, []);
 
   const nextEvent = getNextUpcomingEvent(now, events);
-  const countdownLabel = nextEvent ? getEventCountdownLabel(nextEvent.date, now) : null;
->>>>>>> c0ef87b14ea5ea1f11f3e05a255f63889abb3012
   const countdownParts = nextEvent ? getEventCountdownParts(nextEvent.date, now) : null;
   const featuredEvents = events.filter((e) => e.status !== 'Held').slice(0, 3);
   const semesterTimeline = events.filter((e) => e.status !== 'Held').slice(0, 5);
@@ -108,7 +102,6 @@ export default function HomePage() {
   };
 
   return (
-<<<<<<< HEAD
     <div className="home-page" ref={pageRef}>
       <section className="home-hero">
         <div className="home-hero-grid">
@@ -122,126 +115,6 @@ export default function HomePage() {
               <Link to="/about" className="home-text-link">A little about us <span>→</span></Link>
             </div>
             <div className="home-cohort"><div className="cohort-avatars"><i>B</i><i>D</i><i>A</i><i>C</i></div><span>Four streams.<br /><strong>One shared playground.</strong></span></div>
-=======
-    <div>
-      {/* Hero Section — Inspiria School of Computer Application + InCompute */}
-      <section className="section-band band-navy" style={{ borderBottom: '4px solid #FFD306' }}>
-        <div className="container">
-          <div className="grid-2" style={{ alignItems: 'center', gap: '40px' }}>
-            <div>
-              <span className="eyebrow eyebrow-yellow">
-                INSPIRIA KNOWLEDGE CAMPUS · SCHOOL OF COMPUTER APPLICATION
-              </span>
-              <h1 style={{ marginBottom: '1rem' }}>
-                InCompute — {CLUB_INFO.tagline}
-              </h1>
-              <p style={{ color: 'rgba(255, 255, 255, 0.88)', marginBottom: '1.5rem', fontSize: '1.05rem' }}>
-                One trusted home for computing students across BCA, BSc Data Science, AI &amp; ML,
-                and Cyber Security — bridging classroom theory with workshops, hackathons, and
-                peer mentorship.
-              </p>
-
-              <div className="hero-meta-strip">
-                <span className="hero-meta-pill">Years 1 to 4</span>
-                <span className="hero-meta-pill">4 Computing Streams</span>
-                <span className="hero-meta-pill">On-Campus Labs</span>
-                <span className="hero-meta-pill">Official Certification</span>
-              </div>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
-                <Link to="/events" className="btn btn-primary">
-                  See upcoming events
-                </Link>
-                <a href={CLUB_INFO.googleFormUrl} target="_blank" rel="noreferrer" className="btn btn-outline-light">
-                  Suggest an event
-                </a>
-              </div>
-            </div>
-
-            {nextEvent ? (
-              <div
-                style={{
-                  backgroundColor: 'rgba(2, 48, 200, 0.92)',
-                  borderRadius: '10px',
-                  padding: '2rem',
-                  border: '1px solid rgba(255, 211, 6, 0.45)',
-                  boxShadow: '0 16px 36px rgba(0, 0, 0, 0.25)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
-                  <span className="eyebrow eyebrow-yellow" style={{ marginBottom: 0 }}>
-                    NEXT UPCOMING EVENT
-                  </span>
-                  <span className="tag" style={{ background: '#FFD306', color: '#0B1020', borderColor: 'transparent' }}>
-                    {countdownLabel}
-                  </span>
-                </div>
-
-                <h2 style={{ color: '#FFFFFF', fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-                  {nextEvent.title}
-                </h2>
-                <p style={{ color: 'rgba(255, 255, 255, 0.86)', fontSize: '0.92rem', marginBottom: '1.25rem' }}>
-                  {nextEvent.displayDate} · {nextEvent.venue}
-                </p>
-
-                {countdownParts && (
-                  <div className="countdown-strip" aria-label="Live countdown to next event">
-                    <div className="countdown-box">
-                      <span className="countdown-num">{countdownParts.days}</span>
-                      <span className="countdown-unit">Days</span>
-                    </div>
-                    <div className="countdown-box">
-                      <span className="countdown-num">{countdownParts.hours}</span>
-                      <span className="countdown-unit">Hours</span>
-                    </div>
-                    <div className="countdown-box">
-                      <span className="countdown-num">{countdownParts.minutes}</span>
-                      <span className="countdown-unit">Mins</span>
-                    </div>
-                  </div>
-                )}
-
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '0.75rem',
-                    flexWrap: 'wrap',
-                    borderTop: '1px solid rgba(255, 255, 255, 0.2)',
-                    paddingTop: '1rem',
-                  }}
-                >
-                  <span style={{ fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.9)' }}>
-                    {nextEvent.seatsLeft} seats left · {nextEvent.category}
-                  </span>
-                  <Link to={`/events/${nextEvent.id}`} className="btn btn-primary btn-sm">
-                    Register →
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div
-                style={{
-                  backgroundColor: '#0230C8',
-                  borderRadius: '10px',
-                  padding: '2rem',
-                  border: '1px solid rgba(255, 255, 255, 0.18)',
-                }}
-              >
-                <span className="eyebrow eyebrow-yellow">EVENT CALENDAR</span>
-                <h3 style={{ color: '#FFFFFF', marginBottom: '0.75rem' }}>
-                  No upcoming events published yet
-                </h3>
-                <p style={{ color: 'rgba(255, 255, 255, 0.86)', marginBottom: '1.5rem' }}>
-                  Have a workshop or coding challenge in mind? Propose it for the semester calendar.
-                </p>
-                <a href="#public-ideas" className="btn btn-primary btn-sm">
-                  Bring one idea
-                </a>
-              </div>
-            )}
->>>>>>> c0ef87b14ea5ea1f11f3e05a255f63889abb3012
           </div>
           <div className="home-visual" aria-label="InCompute orbital sculpture">
             <div className="visual-index">FIELD NOTE 001 <span>·</span> THE INCOMPUTE ORBIT</div>
