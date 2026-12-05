@@ -1,12 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileText, Pin } from 'lucide-react';
-import { getPublicNotices, isNoticeNew } from '../lib/clubStore';
+import { getPublishedNotices } from '../lib/api';
+import { isNoticeNew } from '../lib/clubStore';
 
 const CATEGORIES = ['All', 'Event', 'Deadline', 'Result', 'General'];
 
 export default function NoticesPage() {
   const [category, setCategory] = useState('All');
-  const notices = getPublicNotices();
+  const [notices, setNotices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getPublishedNotices()
+      .then((rows) => { if (active) setNotices(rows); })
+      .catch(() => { if (active) setError('Notices could not be loaded right now. Please try again later.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const filtered =
     category === 'All' ? notices : notices.filter((n) => n.category === category);
@@ -41,7 +53,11 @@ export default function NoticesPage() {
             ))}
           </div>
 
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="card"><p>Loading notices…</p></div>
+          ) : error ? (
+            <div className="card" role="alert"><p>{error}</p></div>
+          ) : filtered.length === 0 ? (
             <div className="card">
               <p style={{ marginBottom: 0 }}>No active notices in this category.</p>
             </div>
