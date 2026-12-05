@@ -26,6 +26,8 @@ Schema changes are kept in `supabase/migrations/`. Apply migrations in timestamp
 
 Deploy `supabase/functions/admin-member-accounts` as well. It uses the project-provided service-role secret on the server to create, update, reset, and delete member accounts; the key must never be placed in frontend configuration.
 
+For Edge Function editor diagnostics, install the Deno CLI and the recommended `denoland.vscode-deno` extension. The workspace enables Deno only for `supabase/functions`, leaving the React app on its existing language service.
+
 ## Meeting PDF Storage
 
 The `meeting-minutes` bucket is private and accepts PDF files up to 10 MB. Storage object policies allow active members and site admins to read, while uploads, replacement, and deletion remain site-admin-only. The client requests a signed link with a short expiry; do not make this bucket public.
